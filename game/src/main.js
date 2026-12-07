@@ -81,7 +81,11 @@ function frame(now) {
   ctx.rect(0, 0, WIDTH, HEIGHT);
   ctx.clip();
 
-  const hotspots = state.mode === 'play' || state.mode === 'title' ? getHotspots(state) : [];
+  const hotspots = state.shotMode
+    ? (state.shotMode === 'cover'
+      ? getHotspots(state).filter((spot) => state.shotEmphasis.includes(spot.id))
+      : [])
+    : (state.mode === 'play' || state.mode === 'title' ? getHotspots(state) : []);
   drawWorld(ctx, state, background, state.mode === 'title' ? [] : hotspots, state.time);
   drawDialogue(ctx, state, state.time);
   drawInventory(ctx, state, state.time);

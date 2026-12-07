@@ -27,8 +27,10 @@ function pseudoRandom(index, salt = 0) {
 
 function applyCamera(ctx, camera) {
   const scale = camera?.scale ?? 1;
-  const x = camera?.x ?? WIDTH / 2;
-  const y = camera?.y ?? HEIGHT / 2;
+  const halfW = WIDTH / (2 * scale);
+  const halfH = HEIGHT / (2 * scale);
+  const x = Math.min(WIDTH - halfW, Math.max(halfW, camera?.x ?? WIDTH / 2));
+  const y = Math.min(HEIGHT - halfH, Math.max(halfH, camera?.y ?? HEIGHT / 2));
   ctx.translate(WIDTH / 2, HEIGHT / 2);
   ctx.scale(scale, scale);
   ctx.translate(-x, -y);

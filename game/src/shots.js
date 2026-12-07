@@ -42,7 +42,7 @@ export function applyShot(state, name) {
     state.shotEmphasis = ['slips', 'mei', 'pot'];
     state.time = 4.8;
   } else if (name === 'order') {
-    state.camera = { scale: 1.17, x: 510, y: 365 };
+    state.camera = { scale: 1.25, x: 570, y: 372 };
     state.flags.readSlips = true;
     state.flags.metMei = true;
     state.flags.meiOrderKnown = true;
