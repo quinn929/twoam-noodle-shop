@@ -454,6 +454,7 @@ export function drawOrderSlips(ctx, state) {
   ctx.moveTo(8, 42);
   ctx.lineTo(31, 41);
   ctx.stroke();
+  if (state.flags.meiServed) drawServedCheck(ctx, 11, 40);
   ctx.restore();
 
   // No. 3, older and darker at one corner.
@@ -488,6 +489,7 @@ export function drawOrderSlips(ctx, state) {
   ctx.moveTo(8, 41);
   ctx.lineTo(29, 39);
   ctx.stroke();
+  if (state.flags.chenServed) drawServedCheck(ctx, 27, 40);
   ctx.restore();
 
   if (!state.flags.readSlips) {
@@ -500,6 +502,22 @@ export function drawOrderSlips(ctx, state) {
     ctx.stroke();
     ctx.restore();
   }
+}
+
+function drawServedCheck(ctx, x, y) {
+  // A red pencil check means the bowl went out.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(143, 47, 39, 0.82)';
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-2, 1);
+  ctx.lineTo(4, 7);
+  ctx.lineTo(14, -7);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function drawBlueBowl(ctx, x, y, state, scale = 1) {

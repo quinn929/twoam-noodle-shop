@@ -82,6 +82,7 @@ export function createState() {
     time: 0,
     dt: 0,
     girlTalks: 0,
+    bowlsRemembered: 0,
     chenOrderKnown: false,
     metGirl: false,
     girlOrderKnown: false,

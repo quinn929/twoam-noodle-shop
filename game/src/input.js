@@ -304,10 +304,15 @@ function appendServiceLines(state, customer, result) {
 
 function serveCustomer(state, customer) {
   if (customer === 'chen' && !state.chenOrderKnown) {
-    startDialogue(state, [
-      { speaker: 'OLD CHEN', text: 'Before you cook that: do you know what I ordered?' },
-      { speaker: 'THE COOK', text: 'Not yet. The radio or the photo might tell me.' },
-    ]);
+    startDialogue(state, state.flags.readSlips
+      ? [
+        { speaker: 'OLD CHEN', text: 'The slip gives the pieces. I want the bowl the rain used to make.' },
+        { speaker: 'THE COOK', text: 'Let me check the radio or the photo first.' },
+      ]
+      : [
+        { speaker: 'OLD CHEN', text: 'Before you cook that: do you know what I ordered?' },
+        { speaker: 'THE COOK', text: 'Not yet. The radio or the photo might tell me.' },
+      ]);
     return;
   }
   if (customer === 'girl' && state.girlTalks < 2) {
@@ -334,7 +339,9 @@ function finishIfEnding(state) {
   if (!state.pendingEnding || state.dialogue) return;
   state.pendingEnding = false;
   state.mode = 'ending-card';
-  state.endingLine = 'The rain softens over the alley.';
+  state.endingLine = state.bowlsRemembered === 3
+    ? 'All three bowls were remembered.'
+    : 'The rain softens over the alley.';
   state.status = 'Ending. Thank you for keeping the counter open.';
   playChime(state);
 }

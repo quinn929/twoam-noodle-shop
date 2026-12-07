@@ -4,7 +4,7 @@
 import { createState, updateState } from './state.js';
 import { createBackground } from './scene.js';
 import { drawWorld } from './render.js';
-import { drawCursor, drawDialogue, drawEndingCard, drawInventory, drawTitle } from './ui.js';
+import { drawCursor, drawDialogue, drawEndingCard, drawInventory, drawTitle, drawTopBar } from './ui.js';
 import { getHotspots, handleClick, handleKey, updateHover } from './input.js';
 import { applyShot } from './shots.js';
 
@@ -82,11 +82,10 @@ function frame(now) {
   ctx.clip();
 
   const hotspots = state.shotMode
-    ? (state.shotMode === 'cover'
-      ? getHotspots(state).filter((spot) => state.shotEmphasis.includes(spot.id))
-      : [])
+    ? getHotspots(state).filter((spot) => state.shotEmphasis.includes(spot.id))
     : (state.mode === 'play' || state.mode === 'title' ? getHotspots(state) : []);
   drawWorld(ctx, state, background, state.mode === 'title' ? [] : hotspots, state.time);
+  drawTopBar(ctx, state);
   drawDialogue(ctx, state, state.time);
   drawInventory(ctx, state, state.time);
   drawTitle(ctx, state, state.time);

@@ -90,6 +90,12 @@ export function chenTalk(state) {
           { speaker: 'OLD CHEN', text: 'You looked close. Most people only see an old man and a taxi.' },
         ];
       }
+      if (state.flags.readSlips) {
+        return [
+          { speaker: 'OLD CHEN', text: 'The slip says No. 3. Red oil, one egg. But rain was the real recipe.' },
+          { speaker: 'THE COOK', text: 'Then the radio or the photo should tell me the rest.' },
+        ];
+      }
       return [
         { speaker: 'OLD CHEN', text: 'Whatever Old Zhou made when it rained.' },
         { speaker: 'OLD CHEN', text: 'The answer is in the shop somewhere. He never wrote it plainly.' },
@@ -201,7 +207,7 @@ export function photoLines(state) {
   if (!state.flags.chenServed) state.chenOrderKnown = true;
   return [
     { speaker: 'THE COOK', text: 'A photograph: Old Zhou and a younger Old Chen under this awning.' },
-    { speaker: 'THE COOK', text: 'Two bowls. One is red at the rim. One has a soft egg floating in it.' },
+    { speaker: 'THE COOK', text: 'One bowl is red at the rim. A soft egg floats in the broth.' },
     { speaker: 'THE COOK', text: 'On the back, in pencil: "Rain. Red oil. One egg."' },
   ];
 }

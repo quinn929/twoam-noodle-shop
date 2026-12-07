@@ -51,7 +51,7 @@ export function applyShot(state, name) {
     state.inventory = ['slip', 'bowl'];
     state.bowl = { broth: false, noodles: false, extraNoodles: false, toppings: [] };
     pinDialogue(state, 'THE COOK', 'No. 7. Clear broth, no scallion, extra noodles.');
-    state.shotEmphasis = ['slips', 'mei', 'pot'];
+    state.shotEmphasis = ['slips', 'mei'];
     state.time = 5.2;
   } else if (name === 'cook') {
     state.camera = { scale: 1.31, x: 418, y: 397 };
@@ -74,7 +74,7 @@ export function applyShot(state, name) {
     state.shotEmphasis = ['pot', 'bowls', 'noodles'];
     state.time = 5.6;
   } else if (name === 'ending') {
-    state.camera = { scale: 1.06, x: 642, y: 355 };
+    state.camera = { scale: 1.2, x: 820, y: 405 };
     state.flags.readSlips = true;
     state.flags.metMei = true;
     state.flags.meiOrderKnown = true;
@@ -88,6 +88,7 @@ export function applyShot(state, name) {
     state.metGirl = true;
     state.girlOrderKnown = true;
     state.paperCraneEarned = true;
+    state.bowlsRemembered = 3;
     state.rainSoft = true;
     state.inventory = ['crane'];
     state.bowl = { broth: false, noodles: false, extraNoodles: false, toppings: [] };

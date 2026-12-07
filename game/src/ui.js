@@ -153,6 +153,41 @@ export function drawDialogue(ctx, state, time) {
   }
 }
 
+export function drawTopBar(ctx, state) {
+  if (state.mode !== 'play') return;
+  const bar = ctx.createLinearGradient(0, 0, 0, 52);
+  bar.addColorStop(0, 'rgba(4, 9, 11, 0.9)');
+  bar.addColorStop(1, 'rgba(4, 9, 11, 0.32)');
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, 0, WIDTH, 52);
+  ctx.strokeStyle = 'rgba(217, 179, 124, 0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 52);
+  ctx.lineTo(WIDTH, 52);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(20, 26);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = 'rgba(217, 179, 124, 0.82)';
+  ctx.fillRect(-3, -3, 6, 6);
+  ctx.restore();
+  ctx.fillStyle = '#e8d9b9';
+  ctx.font = '16px Georgia, "Songti SC", serif';
+  ctx.fillText('深夜面馆  ·  Two A.M. Noodle Shop', 34, 33);
+
+  ctx.fillStyle = 'rgba(244, 239, 230, 0.66)';
+  ctx.font = '12px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Three orders before the rain stops.', 640, 32);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#d9b37c';
+  ctx.fillText(`${state.bowlsRemembered ?? 0} / 3 BOWLS REMEMBERED`, 1256, 32);
+  ctx.textAlign = 'left';
+}
+
 function drawItemIcon(ctx, id, cx, cy, time) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -478,8 +513,17 @@ export function drawEndingCard(ctx, state, time) {
   ctx.fillText('Thank you for keeping the counter open', 640, 316);
   ctx.fillStyle = 'rgba(244, 239, 230, 0.45)';
   ctx.font = '15px Georgia, serif';
-  ctx.fillText('Sesame is asleep by the blue bowl. The umbrella is still by the door.', 640, 356);
-  ctx.fillText("The radio has one more song in it.", 640, 381);
+  ctx.fillText(state.flags.pettedCat
+    ? 'Sesame is asleep against your hand. She remembers who listened.'
+    : 'Sesame is asleep by the blue bowl, just out of reach.', 640, 356);
+  ctx.fillText(state.paperCraneEarned
+    ? 'The paper crane stays by the bowl. The umbrella is still by the door.'
+    : 'The umbrella is still by the door. The radio has one more song in it.', 640, 381);
+  ctx.fillStyle = '#d9b37c';
+  ctx.font = '600 11px Georgia, serif';
+  ctx.letterSpacing = '1.5px';
+  ctx.fillText(`${state.bowlsRemembered} OF 3 BOWLS REMEMBERED`, 640, 414);
+  ctx.letterSpacing = '0px';
 
   const hover = state.pointer.x >= PLAY_AGAIN.x
     && state.pointer.x <= PLAY_AGAIN.x + PLAY_AGAIN.w

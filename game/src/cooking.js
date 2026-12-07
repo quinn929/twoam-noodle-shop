@@ -104,6 +104,7 @@ export function serveBowl(state, customer) {
     return [{ speaker: 'THE COOK', text: 'That is an empty bowl. Even a night cook has standards.' }];
   }
   const matched = matchOrder(state, customer);
+  if (matched) state.bowlsRemembered += 1;
   removeItem(state, 'bowl');
   resetBowl(state);
   syncInventoryFlags(state);

@@ -25,15 +25,30 @@ function pseudoRandom(index, salt = 0) {
   return value - Math.floor(value);
 }
 
-function applyCamera(ctx, camera) {
+function cameraView(camera) {
   const scale = camera?.scale ?? 1;
   const halfW = WIDTH / (2 * scale);
   const halfH = HEIGHT / (2 * scale);
-  const x = Math.min(WIDTH - halfW, Math.max(halfW, camera?.x ?? WIDTH / 2));
-  const y = Math.min(HEIGHT - halfH, Math.max(halfH, camera?.y ?? HEIGHT / 2));
+  return {
+    scale,
+    x: Math.min(WIDTH - halfW, Math.max(halfW, camera?.x ?? WIDTH / 2)),
+    y: Math.min(HEIGHT - halfH, Math.max(halfH, camera?.y ?? HEIGHT / 2)),
+  };
+}
+
+function applyCamera(ctx, camera) {
+  const view = cameraView(camera);
   ctx.translate(WIDTH / 2, HEIGHT / 2);
-  ctx.scale(scale, scale);
-  ctx.translate(-x, -y);
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-view.x, -view.y);
+}
+
+function worldToScreen(camera, x, y) {
+  const view = cameraView(camera);
+  return {
+    x: WIDTH / 2 + (x - view.x) * view.scale,
+    y: HEIGHT / 2 + (y - view.y) * view.scale,
+  };
 }
 
 export function drawSteam(ctx, time, x = 274, y = 422, count = 28) {
@@ -126,7 +141,7 @@ export function drawLightPools(ctx, time, { soft = false } = {}) {
   ctx.restore();
 }
 
-export function drawHotspots(ctx, state, hotspots, time) {
+export function drawHotspots(ctx, state, hotspots, time, camera = state.camera) {
   const emphasis = state.shotEmphasis.length > 0
     ? new Set(state.shotEmphasis)
     : new Set(
@@ -136,25 +151,47 @@ export function drawHotspots(ctx, state, hotspots, time) {
         .map((spot) => spot.id),
     );
   const pulse = 0.5 + Math.sin(time * (Math.PI * 2 / 1.6)) * 0.14;
+  const placedLabels = [];
 
   for (const spot of hotspots) {
     if (!spot.visible || spot.ui) continue;
+    const topLeft = worldToScreen(camera, spot.x, spot.y);
+    const bottomRight = worldToScreen(camera, spot.x + spot.w, spot.y + spot.h);
+    const rect = {
+      x: Math.min(topLeft.x, bottomRight.x),
+      y: Math.min(topLeft.y, bottomRight.y),
+      w: Math.abs(bottomRight.x - topLeft.x),
+      h: Math.abs(bottomRight.y - topLeft.y),
+    };
+    if (rect.x + rect.w < -20 || rect.x > WIDTH + 20
+      || rect.y + rect.h < -20 || rect.y > HEIGHT + 20) continue;
     const isEmphasis = emphasis.has(spot.id);
     const hovered = state.hoverId === spot.id;
     ctx.save();
     if (isEmphasis || hovered) {
       ctx.globalAlpha = hovered ? 0.22 : 0.055;
       ctx.fillStyle = '#ffbd6a';
-      roundRect(ctx, spot.x, spot.y, spot.w, spot.h, Math.min(18, spot.h * 0.18));
+      roundRect(ctx, rect.x, rect.y, rect.w, rect.h, Math.min(18, rect.h * 0.18));
       ctx.fill();
       ctx.globalAlpha = hovered ? 0.78 : pulse;
       ctx.strokeStyle = '#ffca82';
       ctx.lineWidth = hovered ? 2.7 : 2;
-      roundRect(ctx, spot.x, spot.y, spot.w, spot.h, Math.min(18, spot.h * 0.18));
+      roundRect(ctx, rect.x, rect.y, rect.w, rect.h, Math.min(18, rect.h * 0.18));
+      ctx.stroke();
+    } else {
+      ctx.globalAlpha = 0.18 + pulse * 0.1;
+      ctx.strokeStyle = '#ffca82';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, rect.x, rect.y, rect.w, rect.h, Math.min(18, rect.h * 0.18));
       ctx.stroke();
     }
-    const dx = spot.markerX ?? spot.x + spot.w / 2;
-    const dy = spot.markerY ?? spot.y + 6;
+    const marker = worldToScreen(
+      camera,
+      spot.markerX ?? spot.x + spot.w / 2,
+      spot.markerY ?? spot.y + 6,
+    );
+    const dx = marker.x;
+    const dy = marker.y;
     ctx.translate(dx, dy);
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = isEmphasis ? 'rgba(255, 202, 130, 0.88)' : 'rgba(255, 202, 130, 0.42)';
@@ -163,7 +200,56 @@ export function drawHotspots(ctx, state, hotspots, time) {
     ctx.lineWidth = 1;
     ctx.strokeRect(-3.1, -3.1, 6.2, 6.2);
     ctx.restore();
+    if (isEmphasis && !hovered) {
+      drawHotspotLabel(ctx, { ...spot, ...rect }, placedLabels);
+    }
   }
+}
+
+const INVENTORY_LEFT = 1240 - (56 * 4 + 10 * 3);
+const INVENTORY_TOP = 501;
+
+function labelsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function drawHotspotLabel(ctx, spot, placed) {
+  const text = spot.label;
+  if (!text) return;
+  ctx.save();
+  ctx.font = '13px Georgia, serif';
+  const width = Math.min(280, Math.ceil(ctx.measureText(text).width) + 16);
+  const height = 22;
+  const x = Math.max(8, Math.min(WIDTH - width - 8, spot.x + spot.w / 2 - width / 2));
+  let baseY = Math.min(HEIGHT - 158, spot.y + spot.h - 30);
+  if (x + width > INVENTORY_LEFT - 8 && baseY + height > INVENTORY_TOP - 6) {
+    baseY = Math.min(HEIGHT - 158, spot.y + 8);
+  }
+  const candidates = [baseY, baseY - 26, baseY + 26, baseY - 52, baseY + 52];
+  let y = baseY;
+  for (const candidate of candidates) {
+    const clamped = Math.max(8, Math.min(HEIGHT - 158, candidate));
+    const rect = { x, y: clamped, w: width, h: height };
+    if (!placed.some((other) => labelsOverlap(rect, other))) {
+      y = clamped;
+      break;
+    }
+  }
+  placed.push({ x, y, w: width, h: height });
+
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = 'rgba(14, 10, 8, 0.82)';
+  roundRect(ctx, x, y, width, height, 6);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 202, 130, 0.42)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, x, y, width, height, 6);
+  ctx.stroke();
+  ctx.fillStyle = '#f4efe6';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + width / 2, y + height / 2 + 1);
+  ctx.restore();
 }
 
 function drawWetCounterGlints(ctx, time) {
@@ -248,5 +334,5 @@ export function drawWorld(ctx, state, background, hotspots, time) {
   ctx.restore();
 
   drawVignette(ctx, state.rainSoft ? 0.74 : 1);
-  drawHotspots(ctx, state, hotspots, time);
+  drawHotspots(ctx, state, hotspots, time, state.camera);
 }
