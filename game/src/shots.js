@@ -30,7 +30,7 @@ export function applyShot(state, name) {
   state.shotMode = name;
 
   if (name === 'cover') {
-    state.camera = { scale: 1, x: 640, y: 360 };
+    state.camera = { scale: 1.07, x: 640, y: 384 };
     state.flags.readSlips = true;
     state.flags.metMei = true;
     state.flags.meiOrderKnown = true;
@@ -40,6 +40,9 @@ export function applyShot(state, name) {
     state.bowl = { broth: false, noodles: false, extraNoodles: false, toppings: [] };
     pinDialogue(state, 'THE COOK', "The rain hasn't let up. Neither have the regulars.");
     state.shotEmphasis = ['slips', 'mei', 'pot'];
+    state.pointer = { x: 326, y: 462, inside: true };
+    state.hoverId = 'pot';
+    state.hoverLabel = 'Look at the steaming pot';
     state.time = 4.8;
   } else if (name === 'order') {
     state.camera = { scale: 1.25, x: 570, y: 372 };

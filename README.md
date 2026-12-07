@@ -14,6 +14,42 @@ Sesame the shop cat is optional, but she remembers whether you listened.
 
 ![The cover scene](screenshots/1-cover.png)
 
+## The three orders
+
+| Customer | Where the clue lives | The bowl |
+| --- | --- | --- |
+| Mei, the night nurse | Order slip No. 7 | Clear broth, no scallion, extra noodles |
+| Old Chen, the taxi driver | The radio and the old photo | Red oil, one soft egg |
+| The girl with the yellow umbrella | Two conversations, no slip | Plain broth, a drop of sesame oil, no meat |
+
+Every wrong topping gets a line, never a dead end. The finished bowl can be
+served even when it is not the remembered one; the ending notices.
+
+## A full night, with spoilers
+
+1. Read the order slips on the spike. They hold No. 7 and Old Zhou's rainy-night
+   bowl, No. 3.
+2. Talk to Mei, take the chipped blue bowl and the noodles from the shelf, fill
+   the bowl at the pot, cook the noodles, and serve her. A correct bowl leaves a
+   paper crane.
+3. When Old Chen sits down, turn on the radio and look at the photo. Fill a new
+   bowl, cook noodles, add red oil and one soft egg, and serve.
+4. When the girl arrives, talk to her twice. Fill a new bowl, cook noodles, add
+   only sesame oil, and serve. The rain softens, the radio plays the closing
+   song, and the ending card appears.
+5. Pet Sesame at any point if you want the warmer ending lines. Play again from
+   the ending card without reloading.
+
+## Screenshots
+
+| Cover | Order |
+| --- | --- |
+| ![Cover](screenshots/1-cover.png) | ![Order](screenshots/2-order.png) |
+
+| Cook | Ending |
+| --- | --- |
+| ![Cook](screenshots/3-cook.png) | ![Ending](screenshots/4-ending.png) |
+
 ## Play
 
 ```sh

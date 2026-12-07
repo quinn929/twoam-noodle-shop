@@ -403,8 +403,9 @@ export function drawCursor(ctx, state) {
   if (state.hoverLabel) {
     ctx.font = '14px Georgia, serif';
     const width = Math.min(430, ctx.measureText(state.hoverLabel).width + 24);
-    const lx = Math.min(x + 20, 1280 - width - 8);
-    const ly = y + 27;
+    // The context is already translated to the cursor, so these are local.
+    const lx = Math.min(20, 1280 - width - 8 - x);
+    const ly = y + 57 > 720 ? -37 : 27;
     ctx.fillStyle = 'rgba(18, 12, 9, 0.93)';
     roundedRect(ctx, lx, ly, width, 30, 4);
     ctx.fill();
