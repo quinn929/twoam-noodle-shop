@@ -80,7 +80,7 @@ export function applyShot(state, name) {
     state.flags.meiOrderKnown = true;
     state.flags.meiServed = true;
     state.flags.chenServed = true;
-    state.flags.girlServed = false;
+    state.flags.girlServed = true;
     state.flags.radioOn = true;
     state.flags.photoSeen = true;
     state.flags.pettedCat = true;

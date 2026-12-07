@@ -222,8 +222,8 @@ function drawHotspotLabel(ctx, spot, placed) {
   const height = 22;
   const x = Math.max(8, Math.min(WIDTH - width - 8, spot.x + spot.w / 2 - width / 2));
   let baseY = Math.min(HEIGHT - 158, spot.y + spot.h - 30);
-  if (x + width > INVENTORY_LEFT - 8 && baseY + height > INVENTORY_TOP - 6) {
-    baseY = Math.min(HEIGHT - 158, spot.y + 8);
+  if (x + width > INVENTORY_LEFT - 8 && baseY + height > INVENTORY_TOP) {
+    baseY = Math.min(baseY, INVENTORY_TOP - height - 2);
   }
   const candidates = [baseY, baseY - 26, baseY + 26, baseY - 52, baseY + 52];
   let y = baseY;

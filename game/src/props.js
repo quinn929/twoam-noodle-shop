@@ -520,7 +520,7 @@ function drawServedCheck(ctx, x, y) {
   ctx.restore();
 }
 
-export function drawBlueBowl(ctx, x, y, state, scale = 1) {
+export function drawBlueBowl(ctx, x, y, state, scale = 1, contents = state.bowl) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -540,11 +540,11 @@ export function drawBlueBowl(ctx, x, y, state, scale = 1) {
   ctx.beginPath();
   ctx.ellipse(0, 0, 47, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = state.bowl.broth ? '#8b6d4c' : '#315a70';
+  ctx.fillStyle = contents.broth ? '#8b6d4c' : '#315a70';
   ctx.beginPath();
   ctx.ellipse(0, 0, 41, 7, 0, 0, Math.PI * 2);
   ctx.fill();
-  if (state.bowl.broth) {
+  if (contents.broth) {
     ctx.fillStyle = 'rgba(244, 239, 230, 0.27)';
     ctx.beginPath();
     ctx.ellipse(0, 0, 36, 5, 0, 0, Math.PI * 2);
@@ -570,7 +570,7 @@ export function drawBlueBowl(ctx, x, y, state, scale = 1) {
   ctx.closePath();
   ctx.fill();
 
-  if (state.bowl.noodles) {
+  if (contents.noodles) {
     ctx.strokeStyle = '#e2c77e';
     ctx.lineWidth = 2;
     for (let i = 0; i < 5; i += 1) {
@@ -580,7 +580,7 @@ export function drawBlueBowl(ctx, x, y, state, scale = 1) {
       ctx.stroke();
     }
   }
-  if (state.bowl.toppings.includes('egg')) {
+  if (contents.toppings.includes('egg')) {
     ctx.fillStyle = '#f3e7cb';
     ctx.beginPath();
     ctx.ellipse(12, -1, 12, 7, 0.1, 0, Math.PI * 2);
@@ -590,13 +590,13 @@ export function drawBlueBowl(ctx, x, y, state, scale = 1) {
     ctx.arc(12, -1, 4, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (state.bowl.toppings.includes('redOil')) {
+  if (contents.toppings.includes('redOil')) {
     ctx.fillStyle = 'rgba(188, 60, 34, 0.5)';
     ctx.beginPath();
     ctx.ellipse(-11, 0, 18, 5, -0.12, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (state.bowl.toppings.includes('sesame')) {
+  if (contents.toppings.includes('sesame')) {
     ctx.fillStyle = 'rgba(215, 171, 85, 0.38)';
     ctx.beginPath();
     ctx.ellipse(8, 0, 13, 4, 0.15, 0, Math.PI * 2);
@@ -608,6 +608,25 @@ export function drawBlueBowl(ctx, x, y, state, scale = 1) {
 export function drawWorkBowl(ctx, state) {
   if (!state.flags.hasBowl) return;
   drawBlueBowl(ctx, 694, 493, state, 0.92);
+}
+
+const EMPTY_SERVED_BOWL = { broth: false, noodles: false, toppings: [] };
+
+export function drawServedBowls(ctx, state) {
+  // Each finished bowl stays on the counter where the next customer can see it.
+  const slots = [
+    { flag: 'meiServed', x: 430, y: 500, tilt: -0.04 },
+    { flag: 'chenServed', x: 486, y: 505, tilt: 0.03 },
+    { flag: 'girlServed', x: 542, y: 499, tilt: -0.02 },
+  ];
+  for (const slot of slots) {
+    if (!state.flags[slot.flag]) continue;
+    ctx.save();
+    ctx.translate(slot.x, slot.y);
+    ctx.rotate(slot.tilt);
+    drawBlueBowl(ctx, 0, 0, state, 0.48, EMPTY_SERVED_BOWL);
+    ctx.restore();
+  }
 }
 
 export function drawPaperCrane(ctx, x, y, scale = 1) {
@@ -703,6 +722,7 @@ export function drawBackProps(ctx, state, time) {
 export function drawFrontProps(ctx, state, time) {
   drawOrderSlips(ctx, state);
   drawPot(ctx, state, time);
+  drawServedBowls(ctx, state);
   drawWorkBowl(ctx, state);
   drawNoodleDrawer(ctx, state);
   drawKeepsake(ctx, state);
